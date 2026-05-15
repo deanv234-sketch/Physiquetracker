@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Physique Tracker">
+<meta name="theme-color" content="#0a0a0f">
+<title>Physique Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg2:#0d0d18;--bg3:#111120;--bg4:#131325;
+  --border:#1e1e30;--border2:#141420;
+  --text:#f0f0f0;--muted:#888;--dim:#555;--dimmer:#333;
+  --orange:#fb923c;--green:#4ade80;--blue:#38bdf8;
+  --pink:#f472b6;--purple:#a78bfa;--red:#f87171;--yellow:#fbbf24;
+  --font:'DM Sans','Helvetica Neue',sans-serif;
+  --display:'Bebas Neue',cursive;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font-family:var(--font);cursor:pointer;-webkit-tap-highlight-color:transparent}
+input,select{font-family:var(--font)}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+input[type=number]{-moz-appearance:textfield}
+input[type=file]{display:none}
+
+/* HDR */
+.hdr{background:linear-gradient(135deg,#0f0f1a 0%,#1a0f2e 100%);border-bottom:1px solid var(--border);padding:calc(14px + var(--safe-top)) 15px 13px;position:relative;overflow:hidden}
+.hdr::after{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(251,146,60,.12) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px}
+.hdr-eyebrow{font-size:9px;letter-spacing:4px;color:var(--orange);text-transform:uppercase;font-weight:700;margin-bottom:2px}
+.hdr-title{font-family:var(--display);font-size:26px;line-height:1;color:#fff}
+.install-btn{background:rgba(251,146,60,.15);border:1px solid rgba(251,146,60,.3);border-radius:8px;color:var(--orange);font-size:10px;font-weight:700;padding:5px 9px;display:none}
+.install-btn.show{display:block}
+.hdr-pills{display:flex;gap:5px}
+.pill{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:7px 8px;flex:1 1 0;min-width:0}
+.pill-val{font-family:var(--display);font-size:15px;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill-lbl{font-size:7.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* TABS */
+.tabs{display:flex;gap:3px;padding:8px 13px;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:20}
+.tabs::-webkit-scrollbar{display:none}
+.tab-btn{background:rgba(255,255,255,.05);color:var(--muted);border:none;border-radius:20px;padding:6px 11px;font-size:11px;font-weight:700;white-space:nowrap;letter-spacing:.3px;transition:background .2s,color .2s}
+.tab-btn.active{background:var(--orange);color:#000}
+.save-lbl{margin-left:auto;font-size:10px;color:var(--green);align-self:center;white-space:nowrap;opacity:0;transition:opacity .3s;min-width:50px;text-align:right}
+.save-lbl.show{opacity:1}
+
+/* CONTENT */
+.content{padding:13px 13px calc(38px + var(--safe-bottom));max-width:640px;margin:0 auto;width:100%}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.stitle{font-family:var(--display);font-size:16px;letter-spacing:2px;color:#fff;margin-bottom:8px;margin-top:2px}
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:13px;padding:12px;margin-bottom:10px}
+.ctitle{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:9px}
+
+/* PROGRESS */
+.prog-wrap{margin-bottom:13px}
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.prog-date{font-family:var(--display);font-size:12px;letter-spacing:1px;color:var(--muted)}
+.prog-count{font-family:var(--display);font-size:16px}
+.prog-bg{height:6px;background:#1a1a28;border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width .4s}
+.prog-lbl{font-size:10px;color:var(--dim);margin-top:3px}
+
+/* MACROS */
+.macro-grid{display:flex;gap:8px}
+.macro-col{flex:1}
+.macro-lbl{font-size:10px;color:var(--muted);margin-bottom:3px}
+.mpb{height:4px;background:#1a1a28;border-radius:2px;overflow:hidden;margin-bottom:5px}
+.mpbf{height:100%;border-radius:2px;transition:width .3s}
+.miw{display:flex;align-items:center;gap:4px}
+.minput{background:var(--bg2);border:1px solid #2a2a3a;border-radius:7px;color:#fff;font-size:17px;font-weight:700;padding:6px 4px;width:100%;text-align:center;transition:border-color .2s}
+.minput:focus{outline:none;border-color:var(--orange)}
+.munit{font-size:10px;color:var(--dim)}
+.mstatus{font-size:10px;text-align:center;margin-top:3px}
+
+/* COUNTERS */
+.cg{display:flex;gap:8px}
+.cc{flex:1;background:var(--bg4);border:1px solid var(--border2);border-radius:11px;padding:10px;text-align:center}
+.ce{font-size:16px;margin-bottom:2px}
+.cn{font-size:8px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-bottom:5px}
+.cv{font-family:var(--display);font-size:36px;color:#fff;line-height:1;margin-bottom:6px}
+.cbs{display:flex;gap:3px;justify-content:center}
+.cb{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:12px;font-weight:700;height:30px;padding:0 8px;transition:background .15s}
+.cb.p{border-color:rgba(251,146,60,.5);color:var(--orange)}
+.cb:active,.cb.p:active{background:rgba(251,146,60,.15)}
+
+/* ACTIVITY SECTION */
+.act-section-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-weight:700;margin-bottom:7px;margin-top:4px}
+.act-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.act-item{display:flex;align-items:center;gap:0;background:var(--bg4);border:1px solid var(--border);border-radius:20px;overflow:hidden;transition:border-color .2s}
+.act-item.active{border-color:rgba(244,114,182,.5)}
+.act-name{font-size:11px;font-weight:700;color:var(--muted);padding:0 10px;white-space:nowrap;transition:color .2s}
+.act-item.active .act-name{color:var(--pink)}
+.act-ctrl{display:flex;align-items:center;gap:0;border-left:1px solid var(--border)}
+.act-btn{background:transparent;border:none;color:var(--dim);font-size:14px;font-weight:700;width:26px;height:30px;display:flex;align-items:center;justify-content:center;transition:color .15s}
+.act-btn:active{color:var(--orange)}
+.act-count{font-family:var(--display);font-size:15px;color:var(--muted);min-width:18px;text-align:center}
+.act-item.active .act-count{color:var(--pink)}
+
+/* GYM SPLIT */
+.gym-grid{display:flex;flex-direction:column;gap:6px}
+.gym-item{display:flex;align-items:center;gap:0;background:var(--bg4);border:1px solid var(--border);border-radius:11px;overflow:hidden;transition:border-color .2s}
+.gym-item.active{border-color:rgba(251,146,60,.5);background:rgba(251,146,60,.05)}
+.gym-info{flex:1;padding:9px 11px}
+.gym-name{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:2px;transition:color .2s}
+.gym-item.active .gym-name{color:var(--orange)}
+.gym-muscles{font-size:10px;color:var(--dimmer)}
+.gym-ctrl{display:flex;align-items:center;gap:0;border-left:1px solid var(--border);padding:0 4px}
+.gym-btn{background:transparent;border:none;color:var(--dim);font-size:15px;font-weight:700;width:28px;height:40px;display:flex;align-items:center;justify-content:center}
+.gym-btn:active{color:var(--orange)}
+.gym-count{font-family:var(--display);font-size:18px;color:var(--muted);min-width:22px;text-align:center;transition:color .2s}
+.gym-item.active .gym-count{color:var(--orange)}
+
+.act-summary{font-size:11px;color:var(--dim);margin-top:6px;min-height:14px;line-height:1.5}
+
+/* VAPING */
+.vape-btns{display:flex;gap:7px;margin-top:2px}
+.vbtn{flex:1;border-radius:10px;border:1px solid var(--border);background:var(--bg4);color:var(--muted);font-size:12px;font-weight:700;padding:9px 6px;transition:all .2s}
+.vbtn.clean{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.4);color:var(--green)}
+.vbtn.vaped{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.4);color:var(--red)}
+.vape-note{font-size:11px;color:var(--dim);margin-top:7px;text-align:center;min-height:14px}
+
+/* WEIGHT */
+.wrow{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:9px 11px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.wlbl{font-size:13px;color:var(--dim);flex:1}
+.winput{background:var(--bg2);border:1px solid #2a2a3a;border-radius:7px;color:#fff;font-size:14px;padding:5px 7px;width:68px;text-align:center;transition:border-color .2s}
+.winput:focus{outline:none;border-color:var(--orange)}
+.wunit{font-size:11px;color:var(--dim)}
+
+/* CHECKLIST */
+.cat-pills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:11px}
+.cpill{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:3px 7px;display:flex;align-items:center;gap:4px;font-size:10px;color:var(--dim);font-weight:600;transition:all .2s}
+.catsec{margin-bottom:13px}
+.cathdr{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.catem{font-size:12px}
+.catname{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.catcnt{font-size:9px;color:var(--dimmer);margin-left:auto}
+.cllist{display:flex;flex-direction:column;gap:4px}
+.clitem{display:flex;align-items:center;gap:9px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:9px 10px;cursor:pointer;transition:background .15s,border-color .15s;user-select:none}
+.clitem.done{background:rgba(74,222,128,.05);border-color:rgba(74,222,128,.2)}
+.clitem.auto{background:rgba(251,146,60,.05);border-color:rgba(251,146,60,.2);cursor:default}
+.clbox{width:16px;height:16px;border-radius:4px;border:2px solid #2a2a3a;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.clicon{display:none}
+.clitem.done .clicon,.clitem.auto .clicon{display:block}
+.cllbl{font-size:12px;color:#bbb;transition:all .15s}
+.clitem.done .cllbl,.clitem.auto .cllbl{color:var(--dim);text-decoration:line-through}
+
+/* HEALTH */
+.metrics-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mcard{background:var(--bg4);border:1px solid var(--border2);border-radius:12px;padding:12px}
+.micon{font-size:18px;margin-bottom:4px}
+.mlabel{font-size:8px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:2px}
+.mval{font-family:var(--display);font-size:24px;line-height:1;margin-bottom:2px}
+.msub{font-size:10px;color:var(--muted);margin-bottom:5px}
+.mbar-bg{height:4px;background:#1a1a28;border-radius:2px;overflow:hidden}
+.mbar-fill{height:100%;border-radius:2px;transition:width .6s}
+.mstatus{font-size:9px;margin-top:4px;font-weight:700}
+.bmi-bar{height:7px;border-radius:4px;background:linear-gradient(to right,#38bdf8 0%,#4ade80 25%,#fb923c 60%,#f87171 100%);margin-bottom:3px;position:relative}
+.bmi-needle{position:absolute;top:-3px;width:3px;height:13px;background:#fff;border-radius:2px;transform:translateX(-50%)}
+.bmi-labels{display:flex;justify-content:space-between;font-size:8px;color:var(--dim)}
+
+/* MUSCLE METRICS */
+.muscle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.muscle-card{background:var(--bg4);border:1px solid var(--border2);border-radius:10px;padding:9px;text-align:center}
+.muscle-name{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:4px}
+.muscle-val{font-family:var(--display);font-size:20px;line-height:1;margin-bottom:3px}
+.muscle-sub{font-size:9px;color:var(--dim)}
+.muscle-bar-bg{height:3px;background:#1a1a28;border-radius:2px;overflow:hidden;margin-top:5px}
+.muscle-bar-fill{height:100%;border-radius:2px}
+
+/* FITNESS SCORE */
+.fitness-score-wrap{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.fs-ring{position:relative;flex-shrink:0}
+.fs-breakdown{flex:1}
+.fs-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border2)}
+.fs-row:last-child{border-bottom:none}
+.fs-label{font-size:11px;color:var(--muted)}
+.fs-val{font-size:11px;font-weight:700}
+
+/* VAPE TIMELINE */
+.vtl-item{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-bottom:1px solid var(--border2)}
+.vtl-item:last-child{border-bottom:none}
+.vtl-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.vtl-achieved .vtl-dot{background:var(--green)}
+.vtl-pending .vtl-dot{background:var(--border)}
+.vtl-time{font-size:10px;font-weight:700;margin-bottom:1px}
+.vtl-achieved .vtl-time{color:var(--green)}
+.vtl-pending .vtl-time{color:var(--dimmer)}
+.vtl-text{font-size:10px;color:var(--dim);line-height:1.4}
+
+/* TREND ROWS */
+.trend-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border2)}
+.trend-row:last-child{border-bottom:none}
+.trend-label{font-size:12px;color:var(--muted)}
+.trend-val{font-size:12px;font-weight:700}
+
+/* PHOTOS */
+.photo-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg3);border:2px dashed #2a2a3a;border-radius:14px;padding:20px 13px;cursor:pointer;margin-bottom:13px;transition:border-color .2s;min-height:120px}
+.photo-upload.has-photo{border-color:rgba(74,222,128,.4)}
+.photo-upload img{width:100%;max-height:320px;object-fit:cover;border-radius:9px;margin-bottom:7px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.pthumb{position:relative;border-radius:7px;overflow:hidden;aspect-ratio:3/4;background:var(--bg3);cursor:pointer}
+.pthumb img{width:100%;height:100%;object-fit:cover}
+.pcap{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.8));padding:11px 4px 4px;text-align:center}
+.pcap-d{font-size:9px;color:#fff;font-weight:700}
+.pcap-wd{font-size:8px;color:var(--muted)}
+
+/* HISTORY */
+.hitem{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:9px 10px;margin-bottom:5px;display:flex;align-items:center;gap:9px}
+.hitem.today{border-color:rgba(251,146,60,.3)}
+.hpct{text-align:center;min-width:30px}
+.hpct-val{font-family:var(--display);font-size:16px;line-height:1}
+.hpct-day{font-size:8px;color:var(--dim)}
+.hinfo{flex:1;min-width:0}
+.htop{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.hdate{font-size:11px;font-weight:600;color:var(--muted)}
+.hdate.tdy{color:var(--orange)}
+.hcnt{font-size:10px;color:var(--dim)}
+.hbar-bg{height:3px;background:#1a1a28;border-radius:2px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:2px}
+.hmeta{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.hmeta span{font-size:9px;color:var(--dimmer)}
+.hemoji{font-size:14px;flex-shrink:0}
+
+/* PROGRESS CHARTS */
+.chart-card{background:var(--bg3);border:1px solid var(--border);border-radius:13px;padding:12px;margin-bottom:10px}
+.chart-title{font-size:9px;color:var(--dimmer);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px}
+.chart-scroll{overflow-x:auto;scrollbar-width:none}
+.chart-scroll::-webkit-scrollbar{display:none}
+.filter-wrap{display:flex;gap:4px;margin-bottom:11px}
+.fbtn{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:16px;color:var(--muted);font-size:10px;font-weight:700;padding:5px 10px;transition:all .2s}
+.fbtn.active{background:var(--orange);color:#000;border-color:var(--orange)}
+.cavg-row{margin-bottom:8px}
+.cavg-hdr{display:flex;justify-content:space-between;margin-bottom:3px}
+.cavg-lbl{font-size:11px;color:var(--muted)}
+.cavg-pct{font-size:11px;font-weight:700}
+.cavg-bg{height:4px;background:#1a1a28;border-radius:2px;overflow:hidden}
+.cavg-fill{height:100%;border-radius:2px;transition:width .5s}
+.stat-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border2)}
+.stat-lbl{font-size:11px;color:var(--muted)}
+.stat-val{font-size:11px;font-weight:700}
+.nodata{background:var(--bg3);border:1px solid var(--border);border-radius:13px;padding:20px;text-align:center;margin-bottom:10px}
+
+/* LIGHTBOX */
+#lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:1000;align-items:center;justify-content:center;padding:13px;cursor:pointer}
+#lb.open{display:flex}
+#lb img{max-width:100%;max-height:90vh;border-radius:11px;object-fit:contain}
+
+/* INSTALL MODAL */
+#imodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.87);z-index:2000;align-items:flex-end;justify-content:center;padding:12px}
+#imodal.open{display:flex}
+.isheet{background:#0f0f1a;border:1px solid var(--border);border-radius:18px;padding:20px;width:100%;max-width:480px}
+.isheet h2{font-family:var(--display);font-size:20px;color:#fff;margin-bottom:10px;letter-spacing:1px}
+.istep{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border2)}
+.istep:last-of-type{border-bottom:none}
+.istep-n{font-family:var(--display);font-size:20px;color:var(--orange);min-width:22px}
+.istep-t{font-size:12px;color:var(--muted);line-height:1.5;padding-top:2px}
+.iclose{width:100%;background:var(--orange);border:none;border-radius:9px;color:#000;font-size:13px;font-weight:700;padding:12px;margin-top:14px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-eyebrow">HometheWay Collective</div>
+      <div class="hdr-title">PHYSIQUE<br>TRACKER</div>
+    </div>
+    <button class="install-btn" id="ibtn" onclick="showInstall()">⬇ Install</button>
+  </div>
+  <div class="hdr-pills">
+    <div class="pill"><div class="pill-val" id="h-streak" style="color:var(--orange)">0</div><div class="pill-lbl">Streak</div></div>
+    <div class="pill"><div class="pill-val" id="h-logged" style="color:var(--green)">0</div><div class="pill-lbl">Days</div></div>
+    <div class="pill"><div class="pill-val" id="h-vape"   style="color:var(--green)">0</div><div class="pill-lbl">Vape-Free</div></div>
+    <div class="pill"><div class="pill-val" id="h-fitness" style="color:var(--pink)">—</div><div class="pill-lbl">Fit Score</div></div>
+    <div class="pill"><div class="pill-val" id="h-health" style="color:var(--blue)">—</div><div class="pill-lbl">Health</div></div>
+    <div class="pill"><div class="pill-val" id="h-today"  style="color:var(--orange)">0%</div><div class="pill-lbl">Today</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="today">Today</button>
+  <button class="tab-btn" data-tab="health">Health</button>
+  <button class="tab-btn" data-tab="photos">Photos</button>
+  <button class="tab-btn" data-tab="history">History</button>
+  <button class="tab-btn" data-tab="progress">Progress</button>
+  <div class="save-lbl" id="slbl"></div>
+</div>
+
+<div class="content">
+
+  <!-- TODAY -->
+  <div class="tab-panel active" id="tab-today">
+    <div class="prog-wrap">
+      <div class="prog-row">
+        <div class="prog-date" id="tdate"></div>
+        <div class="prog-count" id="tcount"></div>
+      </div>
+      <div class="prog-bg"><div class="prog-fill" id="tbar"></div></div>
+      <div class="prog-lbl" id="tlbl"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">📊 Calories &amp; Protein — Running Total</div>
+      <div class="macro-grid">
+        <div class="macro-col">
+          <div class="macro-lbl">Calories</div>
+          <div class="mpb"><div class="mpbf" id="cal-bar"></div></div>
+          <div class="miw"><input class="minput" type="number" id="cal-inp" placeholder="0" min="0" max="9999"><span class="munit">kcal</span></div>
+          <div class="mstatus" id="cal-st"></div>
+        </div>
+        <div class="macro-col">
+          <div class="macro-lbl">Protein</div>
+          <div class="mpb"><div class="mpbf" id="pro-bar"></div></div>
+          <div class="miw"><input class="minput" type="number" id="pro-inp" placeholder="0" min="0" max="999"><span class="munit">g</span></div>
+          <div class="mstatus" id="pro-st"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">💪 Daily Rep Counter</div>
+      <div class="cg">
+        <div class="cc">
+          <div class="ce">⬇️</div><div class="cn">Push-Ups</div>
+          <div class="cv" id="pu-v">0</div>
+          <div class="cbs">
+            <button class="cb" data-k="pushups" data-d="-10">-10</button>
+            <button class="cb" data-k="pushups" data-d="-1">-1</button>
+            <button class="cb p" data-k="pushups" data-d="1">+1</button>
+            <button class="cb p" data-k="pushups" data-d="10">+10</button>
+          </div>
+        </div>
+        <div class="cc">
+          <div class="ce">🔄</div><div class="cn">Sit-Ups</div>
+          <div class="cv" id="su-v">0</div>
+          <div class="cbs">
+            <button class="cb" data-k="situps" data-d="-10">-10</button>
+            <button class="cb" data-k="situps" data-d="-1">-1</button>
+            <button class="cb p" data-k="situps" data-d="1">+1</button>
+            <button class="cb p" data-k="situps" data-d="10">+10</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">🥊 Today's Training</div>
+      <div class="act-section-lbl">SPORT &amp; CARDIO</div>
+      <div class="act-grid" id="act-grid"></div>
+      <div class="act-section-lbl">GYM — UPPER / LOWER SPLIT</div>
+      <div class="gym-grid" id="gym-grid"></div>
+      <div class="act-summary" id="act-summary"></div>
+    </div>
+
+    <div class="card">
+      <div class="ctitle">🚭 Did you vape today?</div>
+      <div class="vape-btns">
+        <button class="vbtn" id="vbtn-c" onclick="setVape(false)">✓ Vape Free</button>
+        <button class="vbtn" id="vbtn-v" onclick="setVape(true)">✗ Vaped</button>
+      </div>
+      <div class="vape-note" id="vnote"></div>
+    </div>
+
+    <div class="wrow">
+      <div class="wlbl">⚖️ Today's weight</div>
+      <input class="winput" type="number" step="0.1" placeholder="77.0" id="w-inp">
+      <div class="wunit">kg</div>
+    </div>
+
+    <div class="wrow">
+      <div class="wlbl">👟 Today's steps</div>
+      <input class="winput" type="number" placeholder="0" id="steps-inp" style="width:82px">
+      <div class="wunit" id="steps-status" style="font-size:10px;min-width:52px;text-align:right;color:var(--dim)">/ 8,000</div>
+    </div>
+
+    <div class="cat-pills" id="cpills"></div>
+    <div id="clarea"></div>
+  </div>
+
+  <!-- HEALTH -->
+  <div class="tab-panel" id="tab-health">
+    <div id="health-content"></div>
+  </div>
+
+  <!-- PHOTOS -->
+  <div class="tab-panel" id="tab-photos">
+    <div class="stitle">DAILY PHYSIQUE PHOTO</div>
+    <p style="font-size:11px;color:var(--dim);margin-bottom:13px;line-height:1.6">One photo per day. Stored locally. Track visual changes all year.</p>
+    <label class="photo-upload" id="plabel" for="pinput">
+      <input type="file" id="pinput" accept="image/*" capture="environment">
+      <div id="pinner"><div style="font-size:28px;margin-bottom:7px">📸</div><div style="font-size:12px;color:var(--muted);font-weight:600">Tap to add today's photo</div><div style="font-size:10px;color:var(--dim);margin-top:2px">Camera or gallery</div></div>
+    </label>
+    <div style="font-family:var(--display);font-size:12px;letter-spacing:2px;color:var(--dim);margin-bottom:8px">PREVIOUS PHOTOS</div>
+    <div class="pgrid" id="pgrid"></div>
+    <div id="pempty" style="font-size:11px;color:var(--dimmer);text-align:center;padding:8px 0;display:none">Photos appear here once you start logging.</div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="tab-panel" id="tab-history">
+    <div class="stitle">ALL LOGGED DAYS</div>
+    <div id="hlist"></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="tab-panel" id="tab-progress">
+    <div class="stitle">PROGRESS CHARTS</div>
+    <div class="filter-wrap">
+      <button class="fbtn active" data-r="30">30d</button>
+      <button class="fbtn" data-r="90">90d</button>
+      <button class="fbtn" data-r="365">Year</button>
+      <button class="fbtn" data-r="0">All</button>
+    </div>
+    <div id="pcont"></div>
+  </div>
+
+</div>
+
+<div id="lb"><img id="lb-img" src="" alt=""></div>
+<div id="imodal">
+  <div class="isheet">
+    <h2>INSTALL THE APP</h2>
+    <div class="istep"><div class="istep-n">1</div><div class="istep-t"><strong style="color:#fff">iPhone / iPad (Safari)</strong><br>Tap Share ↑ → <strong style="color:var(--orange)">"Add to Home Screen"</strong></div></div>
+    <div class="istep"><div class="istep-n">2</div><div class="istep-t"><strong style="color:#fff">Android (Chrome)</strong><br>Tap ⋮ menu → <strong style="color:var(--orange)">"Add to Home Screen"</strong> or <strong style="color:var(--orange)">"Install App"</strong></div></div>
+    <div class="istep"><div class="istep-n">3</div><div class="istep-t"><strong style="color:#fff">Desktop Chrome</strong><br>Look for ⊕ in the address bar or menu → <strong style="color:var(--orange)">"Install Physique Tracker"</strong></div></div>
+    <div class="istep"><div class="istep-n">💡</div><div class="istep-t"><strong style="color:#fff">Not showing?</strong><br>Drop this file at <strong style="color:var(--orange)">netlify.com/drop</strong> for free HTTPS hosting — Chrome needs HTTPS for full PWA install.</div></div>
+    <button class="iclose" onclick="closeInstall()">Got it</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════
+const SPORT_ACTS=["Muay Thai","Soccer","Bag Work","MT Padwork","Running","Pickleball","Other"];
+const GYM_SESSIONS=[
+  {id:"Push",  name:"Push Day",   muscles:"Chest · Shoulders · Triceps",  color:"#f472b6"},
+  {id:"Pull",  name:"Pull Day",   muscles:"Back · Biceps · Rear Delts",   color:"#38bdf8"},
+  {id:"Legs",  name:"Legs & Core",muscles:"Quads · Hamstrings · Glutes · Core", color:"#4ade80"},
+];
+const ITEMS=[
+  {id:"water", cat:"hydration",label:"Hit 2L water target"},
+  {id:"steps", cat:"movement", label:"Reached 8,000+ steps",auto:true},
+  {id:"coffee",cat:"nutrition",label:"Black coffee only — no sugar"},
+  {id:"booze", cat:"nutrition",label:"Zero alcohol"},
+  {id:"train", cat:"training", label:"Training session logged",auto:true},
+  {id:"bed",   cat:"recovery", label:"In bed by 12am"},
+  {id:"wakeup",cat:"recovery", label:"Up by 8:15am"},
+  {id:"screen",cat:"recovery", label:"No screens 30 min before bed"},
+  {id:"sleep", cat:"recovery", label:"Got 7.5–9 hrs sleep"},
+  {id:"stretch",cat:"recovery",label:"5 min stretch or foam roll"},
+  {id:"skin",  cat:"recovery", label:"Skin cleansing routine done"},
+];
+const TOTAL=ITEMS.length;
+const CATS={
+  hydration:{label:"Hydration",color:"#38bdf8",emoji:"💧"},
+  nutrition: {label:"Nutrition", color:"#4ade80",emoji:"🥩"},
+  movement:  {label:"Movement",  color:"#fb923c",emoji:"👟"},
+  training:  {label:"Training",  color:"#f472b6",emoji:"🥊"},
+  recovery:  {label:"Recovery",  color:"#a78bfa",emoji:"🌙"},
+};
+const CAL_T=1800,PRO_T=150,HEIGHT=1.80;
+const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+// ══════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════
+const pad=n=>String(n).padStart(2,"0");
+const TK=(()=>{const d=new Date();return`htw_d_${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`})();
+function pKey(dk){return dk.replace("htw_d_","htw_p_")}
+function keyToDate(k){const s=k.replace(/^htw_[dp]_/,"");const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+function fmtS(k){const d=keyToDate(k);return`${d.getDate()} ${MO[d.getMonth()]}`}
+function fmtF(k){const d=keyToDate(k);return`${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`}
+function wdn(k){return WD[keyToDate(k).getDay()]}
+function pCol(p){return p>=85?"#4ade80":p>=60?"#fb923c":"#f87171"}
+function pEm(p){return p>=85?"🔥":p>=60?"💪":p>=30?"😐":"❌"}
+function pLbl(p){return p>=85?"Locked in 🔥":p>=60?"Good effort 💪":p>=30?"Could do more":"Start checking items off"}
+function h2r(h){return`${parseInt(h.slice(1,3),16)},${parseInt(h.slice(3,5),16)},${parseInt(h.slice(5,7),16)}`}
+
+// Total training sessions across all activity types
+function totalSessions(acts){return Object.values(acts||{}).reduce((s,v)=>s+(v||0),0)}
+function gymSessions(acts){return GYM_SESSIONS.reduce((s,g)=>s+(acts["gym_"+g.id]||0),0)}
+function cardioSessions(acts){return SPORT_ACTS.reduce((s,a)=>s+(acts[a]||0),0)}
+
+// ══════════════════════════════════
+//  STORAGE
+// ══════════════════════════════════
+function ld(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify({...v,savedAt:new Date().toISOString()}))}catch{}}
+function ldp(k){try{return localStorage.getItem(k)||null}catch{return null}}
+function svp(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
+function allDayKeys(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("htw_d_"))a.push(k)}return a.sort().reverse()}
+function allPhotoKeys(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("htw_p_"))a.push(k)}return a.sort().reverse()}
+
+// ══════════════════════════════════
+//  STATE
+// ══════════════════════════════════
+let S={checked:{},weight:"",calories:"",protein:"",pushups:0,situps:0,vaped:null,activities:{},steps_count:""};
+let saveT=null,chartR=30;
+const saved=ld(TK);
+if(saved&&Object.keys(saved).length)Object.assign(S,saved);
+// Migrate old array format
+if(Array.isArray(S.activities)){const obj={};S.activities.forEach(a=>{obj[a]=(obj[a]||0)+1});S.activities=obj}
+if(typeof S.activities!=="object"||S.activities===null)S.activities={};
+
+function save(){sv(TK,S);flash("Saved ✓")}
+function dSave(){clearTimeout(saveT);saveT=setTimeout(save,400)}
+function flash(m){const e=document.getElementById("slbl");e.textContent=m;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2000)}
+
+// ══════════════════════════════════
+//  TODAY
+// ══════════════════════════════════
+function renderToday(){
+  if(!S.checked)S.checked={};
+  S.checked.train=totalSessions(S.activities)>0;
+  const stepsVal=parseInt(S.steps_count)||0;
+  S.checked.steps=stepsVal>=8000;
+
+  const ck=S.checked,done=ITEMS.filter(i=>ck[i.id]).length;
+  const pct=Math.round((done/TOTAL)*100),col=pCol(pct);
+  const now=new Date();
+  document.getElementById("tdate").textContent=`${WD[now.getDay()]}, ${now.getDate()} ${MO[now.getMonth()]} ${now.getFullYear()}`;
+  const cnt=document.getElementById("tcount");cnt.textContent=`${done}/${TOTAL}`;cnt.style.color=col;
+  document.getElementById("tbar").style.cssText=`width:${pct}%;background:${col}`;
+  document.getElementById("tlbl").textContent=pLbl(pct);
+  document.getElementById("h-today").textContent=pct+"%";document.getElementById("h-today").style.color=col;
+
+  // Macros
+  const cal=parseInt(S.calories)||0,pro=parseInt(S.protein)||0;
+  const calOver=cal>CAL_T,proHit=pro>=PRO_T;
+  document.getElementById("cal-bar").style.cssText=`width:${Math.min(100,cal/CAL_T*100)}%;background:${calOver?"var(--red)":"var(--orange)"}`;
+  document.getElementById("pro-bar").style.cssText=`width:${Math.min(100,pro/PRO_T*100)}%;background:${proHit?"var(--green)":"var(--blue)"}`;
+  document.getElementById("cal-inp").value=S.calories||"";
+  document.getElementById("pro-inp").value=S.protein||"";
+  const cs=document.getElementById("cal-st");
+  cs.textContent=cal?(calOver?`⚠️ Over by ${cal-CAL_T} kcal`:`${cal} / ${CAL_T} kcal`):`Target: ${CAL_T} kcal`;
+  cs.style.color=calOver?"var(--red)":cal>CAL_T*.8?"var(--orange)":"var(--dim)";
+  const ps=document.getElementById("pro-st");
+  ps.textContent=pro?(proHit?`✓ ${pro}g — target hit!`:`${pro} / ${PRO_T}g`):`Target: ${PRO_T}g`;
+  ps.style.color=proHit?"var(--green)":pro>PRO_T*.7?"var(--blue)":"var(--dim)";
+
+  // Counters
+  document.getElementById("pu-v").textContent=S.pushups||0;
+  document.getElementById("su-v").textContent=S.situps||0;
+
+  // Activity grid (sport/cardio)
+  const agrid=document.getElementById("act-grid");agrid.innerHTML="";
+  SPORT_ACTS.forEach(act=>{
+    const count=(S.activities||{})[act]||0;
+    const item=document.createElement("div");item.className="act-item"+(count>0?" active":"");
+    item.innerHTML=`<span class="act-name">${act}</span><div class="act-ctrl"><button class="act-btn" data-act="${act}" data-d="-1">−</button><span class="act-count">${count}</span><button class="act-btn" data-act="${act}" data-d="1">+</button></div>`;
+    agrid.appendChild(item);
+  });
+
+  // Gym split grid
+  const ggrid=document.getElementById("gym-grid");ggrid.innerHTML="";
+  GYM_SESSIONS.forEach(g=>{
+    const key="gym_"+g.id;const count=(S.activities||{})[key]||0;
+    const item=document.createElement("div");item.className="gym-item"+(count>0?" active":"");
+    item.innerHTML=`<div class="gym-info"><div class="gym-name">${g.name}</div><div class="gym-muscles">${g.muscles}</div></div><div class="gym-ctrl"><button class="act-btn" data-act="${key}" data-d="-1">−</button><span class="gym-count">${count}</span><button class="act-btn" data-act="${key}" data-d="1">+</button></div>`;
+    ggrid.appendChild(item);
+  });
+
+  // Activity event listeners
+  document.querySelectorAll(".act-btn").forEach(b=>{
+    b.addEventListener("click",e=>{
+      e.stopPropagation();
+      const act=b.dataset.act,delta=parseInt(b.dataset.d);
+      S.activities=S.activities||{};
+      S.activities[act]=Math.max(0,(S.activities[act]||0)+delta);
+      dSave();renderToday();
+    });
+  });
+
+  // Summary
+  const parts=[];
+  SPORT_ACTS.forEach(a=>{const c=(S.activities||{})[a]||0;if(c>0)parts.push(`${a}${c>1?` x${c}`:""}`)});
+  GYM_SESSIONS.forEach(g=>{const c=(S.activities||{})["gym_"+g.id]||0;if(c>0)parts.push(`${g.name}${c>1?` x${c}`:""}`)});
+  document.getElementById("act-summary").textContent=parts.length?`✓ ${parts.join(" · ")}`:"Tap + to log sessions";
+
+  // Vaping
+  renderVape();
+
+  // Weight
+  document.getElementById("w-inp").value=S.weight||"";
+
+  // Steps
+  const stepsEl=document.getElementById("steps-inp");
+  const stepsSt=document.getElementById("steps-status");
+  stepsEl.value=S.steps_count||"";
+  const stepsNum=parseInt(S.steps_count)||0;
+  const stepsHit=stepsNum>=8000;
+  stepsSt.textContent=stepsNum>0?(stepsHit?`✓ ${stepsNum.toLocaleString()}`:`${stepsNum.toLocaleString()} / 8,000`):"/ 8,000";
+  stepsSt.style.color=stepsHit?"var(--green)":stepsNum>4000?"var(--orange)":"var(--dim)";
+
+  // Category pills
+  const pills=document.getElementById("cpills");pills.innerHTML="";
+  Object.entries(CATS).forEach(([cat,meta])=>{
+    const its=ITEMS.filter(i=>i.cat===cat),cd=its.filter(i=>ck[i.id]).length,full=cd===its.length;
+    const p=document.createElement("div");p.className="cpill";
+    if(full){p.style.borderColor=meta.color+"40";p.style.background=`rgba(${h2r(meta.color)},.1)`}
+    p.innerHTML=`<span>${meta.emoji}</span><span style="color:${full?meta.color:"#555"}">${cd}/${its.length}</span>`;
+    pills.appendChild(p);
+  });
+
+  // Checklist
+  const area=document.getElementById("clarea");area.innerHTML="";
+  Object.entries(CATS).forEach(([cat,meta])=>{
+    const its=ITEMS.filter(i=>i.cat===cat);if(!its.length)return;
+    const cd=its.filter(i=>ck[i.id]).length;
+    const sec=document.createElement("div");sec.className="catsec";
+    sec.innerHTML=`<div class="cathdr"><span class="catem">${meta.emoji}</span><span class="catname" style="color:${meta.color}">${meta.label}</span><span class="catcnt">${cd}/${its.length}</span></div><div class="cllist"></div>`;
+    const list=sec.querySelector(".cllist");
+    its.forEach(item=>{
+      const isDone=!!ck[item.id],isAuto=item.auto;
+      const row=document.createElement("div");row.className="clitem"+(isDone?(isAuto?" auto":" done"):"");
+      const bc=isDone?meta.color:null;
+      row.innerHTML=`<div class="clbox" style="${bc?`border-color:${bc};background:${bc}`:""}"><svg class="clicon" width="8" height="6" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="#000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span class="cllbl">${item.label}${isAuto?` <span style="font-size:9px;color:var(--orange)">(auto)</span>`:""}</span>`;
+      if(!item.auto)row.addEventListener("click",()=>{S.checked[item.id]=!S.checked[item.id];dSave();renderToday()});
+      list.appendChild(row);
+    });
+    area.appendChild(sec);
+  });
+
+  updateHdr();
+}
+
+function renderVape(){
+  const v=S.vaped;
+  document.getElementById("vbtn-c").className="vbtn"+(v===false?" clean":"");
+  document.getElementById("vbtn-v").className="vbtn"+(v===true?" vaped":"");
+  const streak=calcVapeStreak();
+  document.getElementById("h-vape").textContent=streak;
+  const note=document.getElementById("vnote");
+  if(v===false)note.innerHTML=`<strong style="color:var(--green)">${streak} vape-free day${streak!==1?"s":""} 🏆</strong>`;
+  else if(v===true)note.innerHTML=`<span style="color:var(--red)">Vaped today. Start fresh tomorrow.</span>`;
+  else note.textContent="Tap to log — builds your vape-free streak";
+}
+
+function calcVapeStreak(){
+  const keys=allDayKeys();let s=0;
+  for(const k of keys){const d=ld(k);if(d.vaped===false)s++;else if(d.vaped===true)break;else if(k===TK)continue;else break}
+  return s;
+}
+
+window.setVape=v=>{S.vaped=v;dSave();renderVape()};
+
+document.getElementById("cal-inp").addEventListener("input",function(){S.calories=this.value;dSave();renderToday()});
+document.getElementById("pro-inp").addEventListener("input",function(){S.protein=this.value;dSave();renderToday()});
+document.getElementById("w-inp").addEventListener("input",function(){S.weight=this.value;dSave()});
+document.getElementById("steps-inp").addEventListener("input",function(){S.steps_count=this.value;dSave();renderToday()});
+document.querySelectorAll(".cb").forEach(b=>{b.addEventListener("click",()=>{const k=b.dataset.k,d=parseInt(b.dataset.d);S[k]=Math.max(0,(S[k]||0)+d);document.getElementById(k==="pushups"?"pu-v":"su-v").textContent=S[k];dSave()})});
+
+// ══════════════════════════════════
+//  HEADER + SCORES
+// ══════════════════════════════════
+function updateHdr(){
+  const keys=allDayKeys();
+  document.getElementById("h-logged").textContent=keys.length;
+  let str=0;for(const k of keys){const d=ld(k);if(Math.round(ITEMS.filter(i=>(d.checked||{})[i.id]).length/TOTAL*100)>=60)str++;else break}
+  document.getElementById("h-streak").textContent=str>0?str+"🔥":"0";
+  document.getElementById("h-vape").textContent=calcVapeStreak();
+  const hs=calcHealthScore(),fs=calcFitnessScore();
+  const hEl=document.getElementById("h-health");hEl.textContent=hs>0?hs:"—";hEl.style.color=hs>=75?"var(--green)":hs>=50?"var(--orange)":"var(--red)";
+  const fEl=document.getElementById("h-fitness");fEl.textContent=fs>0?fs:"—";fEl.style.color=fs>=75?"var(--green)":fs>=50?"var(--orange)":"var(--red)";
+}
+
+function calcFitnessScore(){
+  const keys=allDayKeys().slice(0,14);if(!keys.length)return 0;
+  const cardio=keys.reduce((s,k)=>s+cardioSessions(ld(k).activities||{}),0);
+  const gym=keys.reduce((s,k)=>s+gymSessions(ld(k).activities||{}),0);
+  const cardioScore=Math.min(40,(cardio/Math.max(1,keys.length))*7*4); // target 4/week=40pts
+  const gymScore=Math.min(30,(gym/Math.max(1,keys.length))*7*3.33);   // target 3/week=30pts
+  const pushups=keys.reduce((s,k)=>s+(ld(k).pushups||0),0);
+  const situps=keys.reduce((s,k)=>s+(ld(k).situps||0),0);
+  const bodyScore=Math.min(15,(pushups+situps)/14*0.5);
+  const protein=keys.reduce((s,k)=>s+(parseInt(ld(k).protein)||0),0)/keys.length;
+  const nutScore=Math.min(15,protein/PRO_T*15);
+  return Math.round(cardioScore+gymScore+bodyScore+nutScore);
+}
+
+function calcHealthScore(){
+  const keys=allDayKeys().slice(0,7);if(!keys.length)return 0;
+  const lastW=parseFloat(ld(keys[0]).weight)||77;const bmi=lastW/(HEIGHT*HEIGHT);
+  const bmiS=bmi>=18.5&&bmi<25?25:bmi>=17&&bmi<27?15:5;
+  const avgCL=keys.reduce((s,k)=>s+ITEMS.filter(i=>(ld(k).checked||{})[i.id]).length,0)/keys.length/TOTAL*100;
+  const vapeS=((v=>v>=30?25:v>=14?20:v>=7?14:v>=1?8:0)(calcVapeStreak()));
+  const trainDays=keys.filter(k=>totalSessions(ld(k).activities||{})>0).length;
+  return Math.round(Math.min(100,bmiS+avgCL*.25+vapeS+(trainDays/Math.min(7,keys.length))*25));
+}
+
+// ══════════════════════════════════
+//  HEALTH DASHBOARD
+// ══════════════════════════════════
+function renderHealth(){
+  const cont=document.getElementById("health-content");cont.innerHTML="";
+  const keys=allDayKeys();
+  const lastW=parseFloat(ld(keys[0]||TK).weight)||77;
+  const bmi=parseFloat((lastW/(HEIGHT*HEIGHT)).toFixed(1));
+  const vStreak=calcVapeStreak();
+  const healthScore=calcHealthScore();
+  const fitnessScore=calcFitnessScore();
+
+  // Overall scores
+  const scoreCard=document.createElement("div");scoreCard.className="card";
+  const hCol=healthScore>=75?"#4ade80":healthScore>=50?"#fb923c":"#f87171";
+  const fCol=fitnessScore>=75?"#4ade80":fitnessScore>=50?"#fb923c":"#f87171";
+  scoreCard.innerHTML=`
+    <div class="ctitle">🏆 Overall Scores</div>
+    <div style="display:flex;gap:10px">
+      <div style="flex:1;text-align:center">
+        <div style="position:relative;width:72px;height:72px;margin:0 auto 6px">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#1a1a28" stroke-width="7"/>
+            <circle cx="36" cy="36" r="30" fill="none" stroke="${hCol}" stroke-width="7"
+              stroke-dasharray="${2*Math.PI*30}" stroke-dashoffset="${2*Math.PI*30*(1-healthScore/100)}"
+              stroke-linecap="round" transform="rotate(-90 36 36)"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:20px;color:${hCol}">${healthScore}</div>
+        </div>
+        <div style="font-size:10px;color:var(--dim)">Health Score</div>
+        <div style="font-size:9px;color:${hCol};font-weight:700;margin-top:2px">${healthScore>=80?"Excellent":healthScore>=65?"Good":healthScore>=50?"Building":"Starting"}</div>
+      </div>
+      <div style="flex:1;text-align:center">
+        <div style="position:relative;width:72px;height:72px;margin:0 auto 6px">
+          <svg width="72" height="72" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="30" fill="none" stroke="#1a1a28" stroke-width="7"/>
+            <circle cx="36" cy="36" r="30" fill="none" stroke="${fCol}" stroke-width="7"
+              stroke-dasharray="${2*Math.PI*30}" stroke-dashoffset="${2*Math.PI*30*(1-fitnessScore/100)}"
+              stroke-linecap="round" transform="rotate(-90 36 36)"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:20px;color:${fCol}">${fitnessScore}</div>
+        </div>
+        <div style="font-size:10px;color:var(--dim)">Fitness Score</div>
+        <div style="font-size:9px;color:${fCol};font-weight:700;margin-top:2px">${fitnessScore>=80?"Elite":fitnessScore>=65?"Strong":fitnessScore>=50?"Active":"Building"}</div>
+      </div>
+      <div style="flex:2;display:flex;flex-direction:column;justify-content:center;gap:5px">
+        ${[
+          {l:"Cardio",v:keys.slice(0,14).reduce((s,k)=>s+cardioSessions(ld(k).activities||{}),0),u:"sessions 14d",c:"#f472b6"},
+          {l:"Gym",v:keys.slice(0,14).reduce((s,k)=>s+gymSessions(ld(k).activities||{}),0),u:"sessions 14d",c:"#fb923c"},
+          {l:"Push-ups",v:keys.slice(0,7).reduce((s,k)=>s+(ld(k).pushups||0),0),u:"this week",c:"#a78bfa"},
+          {l:"Sit-ups",v:keys.slice(0,7).reduce((s,k)=>s+(ld(k).situps||0),0),u:"this week",c:"#38bdf8"},
+        ].map(x=>`<div style="display:flex;justify-content:space-between;font-size:11px;border-bottom:1px solid var(--border2);padding:3px 0"><span style="color:var(--muted)">${x.l}</span><span style="color:${x.c};font-weight:700">${x.v} <span style="color:var(--dimmer);font-weight:400">${x.u}</span></span></div>`).join("")}
+      </div>
+    </div>`;
+  cont.appendChild(scoreCard);
+
+  // Fitness Score Breakdown
+  const fsCard=document.createElement("div");fsCard.className="card";
+  const recent14=keys.slice(0,14);
+  const cardioPerWk=(recent14.reduce((s,k)=>s+cardioSessions(ld(k).activities||{}),0)/Math.max(1,recent14.length)*7).toFixed(1);
+  const gymPerWk=(recent14.reduce((s,k)=>s+gymSessions(ld(k).activities||{}),0)/Math.max(1,recent14.length)*7).toFixed(1);
+  const avgPro=(recent14.reduce((s,k)=>s+(parseInt(ld(k).protein)||0),0)/Math.max(1,recent14.length)).toFixed(0);
+  const avgPu=(keys.slice(0,7).reduce((s,k)=>s+(ld(k).pushups||0),0)).toFixed(0);
+  fsCard.innerHTML=`<div class="ctitle">📈 Fitness Score Breakdown</div><div class="fitness-score-wrap"><div class="fs-breakdown" style="width:100%">
+    ${[
+      {l:"Cardio sessions / week",v:`${cardioPerWk}x`,target:"4x",pct:Math.min(100,parseFloat(cardioPerWk)/4*100),c:"#f472b6"},
+      {l:"Gym sessions / week",  v:`${gymPerWk}x`, target:"3x",pct:Math.min(100,parseFloat(gymPerWk)/3*100),c:"#fb923c"},
+      {l:"Avg protein intake",   v:`${avgPro}g`,   target:"150g",pct:Math.min(100,parseFloat(avgPro)/PRO_T*100),c:"#4ade80"},
+      {l:"Push-ups this week",   v:avgPu,          target:"100",pct:Math.min(100,parseFloat(avgPu)/100*100),c:"#a78bfa"},
+    ].map(x=>`<div class="fs-row"><span class="fs-label">${x.l}</span><span class="fs-val" style="color:${x.c}">${x.v}<span style="font-size:9px;color:var(--dimmer);font-weight:400"> / ${x.target}</span></span></div><div style="height:3px;background:#1a1a28;border-radius:2px;overflow:hidden;margin-bottom:6px"><div style="height:100%;width:${x.pct}%;background:${x.c};border-radius:2px"></div></div>`).join("")}
+  </div></div>`;
+  cont.appendChild(fsCard);
+
+  // Muscle Growth Metrics
+  const mgCard=document.createElement("div");mgCard.className="card";
+  // Get last 7 days gym sessions per type
+  const recent7=keys.slice(0,7);
+  const pushSess=recent7.reduce((s,k)=>s+(ld(k).activities||{})["gym_Push"]||0,0);
+  const pullSess=recent7.reduce((s,k)=>s+(ld(k).activities||{})["gym_Pull"]||0,0);
+  const legsSess=recent7.reduce((s,k)=>s+(ld(k).activities||{})["gym_Legs"]||0,0);
+  function stimLabel(n){return n===0?"No stimulus":n===1?"Low":n===2?"Optimal":n>=3?"High (recover)":" —"}
+  function stimColor(n){return n===0?"#333":n===1?"#fb923c":n===2?"#4ade80":"#f472b6"}
+  const proAdequate=parseFloat(avgPro)>=PRO_T;
+  const sleepGood=(recent7.filter(k=>(ld(k).checked||{}).sleep).length/Math.max(1,recent7.length))>=.6;
+  // Estimated growth rate modifier
+  const growthMod=(proAdequate?1:.6)*(sleepGood?1:.7)*(fitnessScore>=50?1:.8);
+  const growthRange=proAdequate&&sleepGood&&fitnessScore>=60?`0.5–1.2kg / month`:`0.2–0.6kg / month`;
+  mgCard.innerHTML=`<div class="ctitle">🏋️ Muscle Growth Metrics</div>
+    <div class="muscle-grid">
+      ${[
+        {name:"Push\n(Chest/Sh/Tri)",  sessions:pushSess, color:"#f472b6"},
+        {name:"Pull\n(Back/Bi)",         sessions:pullSess, color:"#38bdf8"},
+        {name:"Legs\n(Quads/Ham)",       sessions:legsSess, color:"#4ade80"},
+      ].map(m=>{
+        const sc=stimColor(m.sessions);
+        return`<div class="muscle-card">
+          <div class="muscle-name">${m.name.replace("\n","<br>")}</div>
+          <div class="muscle-val" style="color:${sc}">${m.sessions}x</div>
+          <div class="muscle-sub">${stimLabel(m.sessions)}</div>
+          <div class="muscle-bar-bg"><div class="muscle-bar-fill" style="width:${Math.min(100,m.sessions/2*100)}%;background:${sc}"></div></div>
+        </div>`
+      }).join("")}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:5px;margin-top:4px">
+      ${[
+        {l:"Protein adequacy",    v:proAdequate?`✓ ${avgPro}g — sufficient`:`⚠️ ${avgPro}g — increase to 150g`,c:proAdequate?"var(--green)":"var(--red)"},
+        {l:"Sleep for recovery",  v:sleepGood?"✓ Consistent (≥60% nights)":"⚠️ Inconsistent — blunting gains",c:sleepGood?"var(--green)":"var(--red)"},
+        {l:"Optimal sessions/week",v:"2x per muscle group",c:"var(--muted)"},
+        {l:"Estimated muscle gain",v:growthRange,c:"var(--orange)"},
+      ].map(x=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border2);font-size:11px"><span style="color:var(--muted)">${x.l}</span><span style="color:${x.c};font-weight:700;text-align:right;max-width:60%">${x.v}</span></div>`).join("")}
+    </div>`;
+  cont.appendChild(mgCard);
+
+  // Metrics Grid (BMI, Cardio, Sleep, Nutrition)
+  const mGrid=document.createElement("div");mGrid.className="metrics-2col";
+  const bmiCat=bmi<18.5?"Underweight":bmi<25?"Healthy":bmi<30?"Overweight":"Obese";
+  const bmiCol=bmi<18.5?"#38bdf8":bmi<25?"#4ade80":bmi<30?"#fb923c":"#f87171";
+  const bmiN=Math.min(100,Math.max(0,(bmi-15)/25*100));
+  // BMI card
+  const bmiC=document.createElement("div");bmiC.className="mcard";
+  bmiC.innerHTML=`<div class="micon">⚖️</div><div class="mlabel">BMI</div><div class="mval" style="color:${bmiCol}">${bmi}</div><div class="msub">${lastW}kg · 180cm</div><div style="margin-top:4px"><div class="bmi-bar"><div class="bmi-needle" style="left:${bmiN}%"></div></div><div class="bmi-labels"><span>15</span><span>18.5</span><span>25</span><span>40</span></div></div><div class="mstatus" style="color:${bmiCol}">${bmiCat}</div>`;
+  mGrid.appendChild(bmiC);
+  // Cardio card
+  const cardioPerWk2=parseFloat(cardioPerWk);const cCol=cardioPerWk2>=4?"#4ade80":cardioPerWk2>=2?"#fb923c":"#f87171";
+  const cC=document.createElement("div");cC.className="mcard";
+  cC.innerHTML=`<div class="micon">🏃</div><div class="mlabel">Cardio Load</div><div class="mval" style="color:${cCol}">${cardioPerWk}</div><div class="msub">sessions/week (14d)</div><div class="mbar-bg"><div class="mbar-fill" style="width:${Math.min(100,cardioPerWk2/5*100)}%;background:${cCol}"></div></div><div class="mstatus" style="color:${cCol}">${cardioPerWk2>=4?"High":cardioPerWk2>=2?"Moderate":"Low"}</div>`;
+  mGrid.appendChild(cC);
+  // Sleep card
+  const slpScore=recent7.length?Math.round(recent7.filter(k=>(ld(k).checked||{}).sleep).length/recent7.length*100):0;
+  const slpCol=slpScore>=70?"#a78bfa":slpScore>=40?"#fb923c":"#f87171";
+  const slC=document.createElement("div");slC.className="mcard";
+  slC.innerHTML=`<div class="micon">😴</div><div class="mlabel">Sleep Consistency</div><div class="mval" style="color:${slpCol}">${slpScore}%</div><div class="msub">7–9hrs (last 7 nights)</div><div class="mbar-bg"><div class="mbar-fill" style="width:${slpScore}%;background:${slpCol}"></div></div><div class="mstatus" style="color:${slpCol}">${slpScore>=80?"Consistent":slpScore>=50?"Moderate":"Irregular"}</div>`;
+  mGrid.appendChild(slC);
+  // Nutrition card
+  const nutScore=recent7.length?Math.round(recent7.reduce((s,k)=>{const d=ld(k);const cal=parseInt(d.calories)||0,pro=parseInt(d.protein)||0;return s+((cal>0&&cal<=CAL_T?1:0)+(pro>=PRO_T?1:0))/2},0)/recent7.length*100):0;
+  const nCol=nutScore>=75?"#4ade80":nutScore>=40?"#fb923c":"#f87171";
+  const nC=document.createElement("div");nC.className="mcard";
+  nC.innerHTML=`<div class="micon">🥩</div><div class="mlabel">Nutrition</div><div class="mval" style="color:${nCol}">${nutScore}%</div><div class="msub">cal & protein targets (7d)</div><div class="mbar-bg"><div class="mbar-fill" style="width:${nutScore}%;background:${nCol}"></div></div><div class="mstatus" style="color:${nCol}">${nutScore>=75?"On target":nutScore>=40?"Close":"Off track"}</div>`;
+  mGrid.appendChild(nC);
+  // Steps card
+  const stepsData=recent7.map(k=>parseInt(ld(k).steps_count)||0).filter(x=>x>0);
+  const avgSteps=stepsData.length?Math.round(stepsData.reduce((a,b)=>a+b,0)/stepsData.length):0;
+  const stepsHitDays=recent7.filter(k=>(parseInt(ld(k).steps_count)||0)>=8000).length;
+  const stCol=stepsHitDays>=5?"#4ade80":stepsHitDays>=3?"#fb923c":"#f87171";
+  const stC=document.createElement("div");stC.className="mcard";
+  stC.innerHTML=`<div class="micon">👟</div><div class="mlabel">Daily Steps</div><div class="mval" style="color:${stCol}">${avgSteps>0?avgSteps.toLocaleString():"—"}</div><div class="msub">avg / day · target 8,000</div><div class="mbar-bg"><div class="mbar-fill" style="width:${Math.min(100,avgSteps/8000*100)}%;background:${stCol}"></div></div><div class="mstatus" style="color:${stCol}">${stepsHitDays}/${recent7.length} days hit target</div>`;
+  mGrid.appendChild(stC);
+  cont.appendChild(mGrid);
+
+  // Activity Breakdown
+  if(keys.length){
+    const actC={};
+    keys.slice(0,30).forEach(k=>{const acts=ld(k).activities||{};
+      SPORT_ACTS.forEach(a=>{if(acts[a]>0)actC[a]=(actC[a]||0)+acts[a]});
+      GYM_SESSIONS.forEach(g=>{const v=acts["gym_"+g.id]||0;if(v>0)actC[g.name]=(actC[g.name]||0)+v});
+    });
+    const sorted=Object.entries(actC).sort((a,b)=>b[1]-a[1]);
+    if(sorted.length){
+      const aC=document.createElement("div");aC.className="card";aC.innerHTML=`<div class="ctitle">🏆 Activity Breakdown (last 30 days)</div>`;
+      const mx=sorted[0][1];
+      sorted.forEach(([a,c])=>{const r=document.createElement("div");r.className="cavg-row";r.innerHTML=`<div class="cavg-hdr"><span class="cavg-lbl">${a}</span><span class="cavg-pct" style="color:var(--pink)">${c} session${c!==1?"s":""}</span></div><div class="cavg-bg"><div class="cavg-fill" style="width:${c/mx*100}%;background:var(--pink)"></div></div>`;aC.appendChild(r)});
+      cont.appendChild(aC);
+    }
+  }
+
+  // Weight Trend
+  const wData=keys.slice(0,14).reverse().map(k=>({k,w:parseFloat(ld(k).weight)})).filter(x=>!isNaN(x.w));
+  if(wData.length>=2){
+    const tC=document.createElement("div");tC.className="card";tC.innerHTML=`<div class="ctitle">📉 Weight Trend</div>`;
+    const f=wData[0].w,l=wData[wData.length-1].w,diff=parseFloat((l-f).toFixed(1));
+    const rate=Math.abs(diff/Math.max(1,wData.length-1)*7).toFixed(2);
+    const proj=(l+parseFloat((diff/(wData.length-1)*28).toFixed(1))).toFixed(1);
+    [{l:"Current",v:`${l}kg`,c:"#fff"},{l:"Change",v:`${diff<0?"":"+"}${diff}kg`,c:diff<0?"var(--green)":"var(--red)"},{l:"Rate",v:`${rate}kg/week`,c:"var(--orange)"},{l:"Projected 4 weeks",v:`${proj}kg`,c:"var(--blue)"}]
+      .forEach(r=>{const row=document.createElement("div");row.className="trend-row";row.innerHTML=`<span class="trend-label">${r.l}</span><span class="trend-val" style="color:${r.c}">${r.v}</span>`;tC.appendChild(row)});
+    cont.appendChild(tC);
+  }
+
+  // Vaping Timeline
+  const vC=document.createElement("div");vC.className="card";
+  vC.innerHTML=`<div class="ctitle">🚭 Vaping Recovery Timeline</div><div style="margin-bottom:8px"><span style="font-family:var(--display);font-size:20px;color:${vStreak>0?"var(--green)":"var(--red)"}">${vStreak}</span> <span style="font-size:11px;color:var(--dim)">consecutive vape-free days</span></div><div id="vtl"></div>`;
+  cont.appendChild(vC);
+  const vtl=vC.querySelector("#vtl");
+  [{days:0,t:"Day 1",   b:"Heart rate & blood pressure begin normalising within hours"},
+   {days:2, t:"2 Days",  b:"Nicotine cleared. Taste and smell improving"},
+   {days:7, t:"1 Week",  b:"Lung cilia regenerating. Breathing easier"},
+   {days:14,t:"2 Weeks", b:"Circulation improved. Skin tone improving"},
+   {days:30,t:"1 Month", b:"Lung function up ~30%. Energy and skin clearing significantly"},
+   {days:90,t:"3 Months",b:"Heart attack risk falling. Resting heart rate lower"},
+   {days:180,t:"6 Months",b:"Coughing reduced. Lung capacity near non-smoker levels"},
+   {days:365,t:"1 Year", b:"Heart disease risk halved. Major milestone 🏆"},
+  ].forEach(m=>{
+    const a=vStreak>=m.days;
+    const item=document.createElement("div");item.className=`vtl-item ${a?"vtl-achieved":"vtl-pending"}`;
+    item.innerHTML=`<div class="vtl-dot"></div><div><div class="vtl-time">${m.t}${a?" ✓":""}</div><div class="vtl-text">${m.b}</div></div>`;
+    vtl.appendChild(item);
+  });
+
+  // Where You're Headed
+  const projC=document.createElement("div");projC.className="card";
+  projC.innerHTML=`<div class="ctitle">🔮 Where You're Headed</div>`;
+  const insights=[];
+  if(bmi>=18.5&&bmi<25)insights.push({i:"✅",t:`BMI ${bmi} — healthy range. Current trajectory is maintaining well.`});
+  else if(bmi>=25)insights.push({i:"📉",t:`BMI ${bmi} (Overweight). At 1,800 cal with your training load, expect gradual reduction.`});
+  if(parseFloat(cardioPerWk)>=4)insights.push({i:"💚",t:`${cardioPerWk} cardio sessions/week. VO2 max improving. MT and soccer are elite for conditioning.`});
+  else insights.push({i:"⚠️",t:`${cardioPerWk} cardio sessions/week. Target 4+ for meaningful cardio adaptation.`});
+  if(pushSess>=2&&pullSess>=2&&legsSess>=2)insights.push({i:"💪",t:"Full 3x split hit this week. All muscle groups stimulated — optimal for natural muscle growth."});
+  else{const missing=GYM_SESSIONS.filter(g=>(g.id==="Push"?pushSess:g.id==="Pull"?pullSess:legsSess)<1).map(g=>g.name);if(missing.length)insights.push({i:"🏋️",t:`Missing: ${missing.join(", ")}. Hit all 3 sessions this week for full muscle coverage.`})}
+  if(vStreak>=14)insights.push({i:"🫁",t:`${vStreak} days vape-free. Cardio capacity noticeably higher. Lung recovery is compounding.`});
+  else if(vStreak===0)insights.push({i:"⚠️",t:"Vaping is directly limiting your cardio gains and post-training recovery. Every day counts."});
+  if(!proAdequate)insights.push({i:"⚠️",t:`Averaging ${avgPro}g protein. Insufficient for muscle growth. Get to 150g to protect your gains.`});
+  insights.forEach(p=>{const d=document.createElement("div");d.style.cssText="display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border2);font-size:11px;color:var(--muted);line-height:1.5";d.innerHTML=`<span style="flex-shrink:0">${p.i}</span><span>${p.t}</span>`;projC.appendChild(d)});
+  cont.appendChild(projC);
+}
+
+// ══════════════════════════════════
+//  PHOTOS
+// ══════════════════════════════════
+function renderPhotos(){
+  const pk=pKey(TK),ex=ldp(pk);
+  const lbl=document.getElementById("plabel"),inner=document.getElementById("pinner");
+  if(ex){lbl.classList.add("has-photo");inner.innerHTML=`<img src="${ex}" alt="Today"><div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:2px">✓ Today's photo saved</div><div style="font-size:10px;color:var(--dim)">Tap to replace</div>`}
+  else{lbl.classList.remove("has-photo");inner.innerHTML=`<div style="font-size:28px;margin-bottom:7px">📸</div><div style="font-size:12px;color:var(--muted);font-weight:600">Tap to add today's photo</div><div style="font-size:10px;color:var(--dim);margin-top:2px">Camera or gallery</div>`}
+  const grid=document.getElementById("pgrid"),em=document.getElementById("pempty");
+  const pkeys=allPhotoKeys();grid.innerHTML="";
+  if(!pkeys.length){em.style.display="block";return}em.style.display="none";
+  pkeys.forEach(pk2=>{const src=ldp(pk2);if(!src)return;const dk=pk2.replace("htw_p_","htw_d_");
+    const th=document.createElement("div");th.className="pthumb";
+    th.innerHTML=`<img src="${src}" alt="${fmtS(dk)}" loading="lazy"><div class="pcap"><div class="pcap-d">${fmtS(dk)}</div><div class="pcap-wd">${wdn(dk)}</div></div>`;
+    th.addEventListener("click",()=>{document.getElementById("lb-img").src=src;document.getElementById("lb").classList.add("open")});
+    grid.appendChild(th);
+  });
+}
+document.getElementById("pinput").addEventListener("change",async function(){
+  const file=this.files[0];if(!file)return;flash("Saving…");
+  document.getElementById("pinner").innerHTML=`<div style="color:var(--dim);font-size:12px;padding:14px">Compressing…</div>`;
+  try{const c=await compressImg(file,900,.76);if(!svp(pKey(TK),c)){flash("Storage full");renderPhotos();return}flash("Photo saved ✓");renderPhotos()}
+  catch{flash("Failed");renderPhotos()}this.value="";
+});
+function compressImg(f,mW,q){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(f);img.onload=()=>{const s=Math.min(1,mW/img.width);const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",q))};img.onerror=rej;img.src=url})}
+document.getElementById("lb").addEventListener("click",()=>document.getElementById("lb").classList.remove("open"));
+
+// ══════════════════════════════════
+//  HISTORY
+// ══════════════════════════════════
+function renderHistory(){
+  const keys=allDayKeys();const list=document.getElementById("hlist");
+  if(!keys.length){list.innerHTML=`<div style="color:var(--dim);font-size:13px;text-align:center;margin-top:50px">No days logged yet.</div>`;return}
+  list.innerHTML="";
+  keys.forEach(k=>{
+    const d=ld(k);const done=ITEMS.filter(i=>(d.checked||{})[i.id]).length;
+    const pct=Math.round((done/TOTAL)*100);const col=pCol(pct);const isTdy=k===TK;
+    const meta=[];
+    if(d.weight)meta.push(`⚖️${d.weight}kg`);
+    if(d.calories)meta.push(`🔥${d.calories}kcal`);
+    if(d.protein)meta.push(`🥩${d.protein}g`);
+    if(d.steps_count)meta.push(`👟${parseInt(d.steps_count).toLocaleString()}`);
+    if(d.pushups)meta.push(`⬇️${d.pushups}`);
+    if(d.situps)meta.push(`🔄${d.situps}`);
+    // Activity summary
+    const acts=d.activities||{};
+    const actParts=[];
+    SPORT_ACTS.forEach(a=>{if(acts[a]>0)actParts.push(`${a}${acts[a]>1?`x${acts[a]}`:""}`)});
+    GYM_SESSIONS.forEach(g=>{const v=acts["gym_"+g.id]||0;if(v>0)actParts.push(`${g.name}${v>1?`x${v}`:""}`)});
+    if(actParts.length)meta.push(`🥊${actParts.join(",")}`)
+    if(d.vaped===false)meta.push("🚭clean");
+    if(d.vaped===true)meta.push(`<span style="color:var(--red)">💨vaped</span>`);
+    const el=document.createElement("div");el.className="hitem"+(isTdy?" today":"");
+    el.innerHTML=`<div class="hpct"><div class="hpct-val" style="color:${col}">${pct}%</div><div class="hpct-day">${wdn(k)}</div></div><div class="hinfo"><div class="htop"><div class="hdate${isTdy?" tdy":""}">${fmtF(k)}${isTdy?" — Today":""}</div><div class="hcnt">${done}/${TOTAL}</div></div><div class="hbar-bg"><div class="hbar-fill" style="width:${pct}%;background:${col}"></div></div>${meta.length?`<div class="hmeta">${meta.map(m=>`<span>${m}</span>`).join("")}</div>`:""}</div><div class="hemoji">${pEm(pct)}</div>`;
+    list.appendChild(el);
+  });
+}
+
+// ══════════════════════════════════
+//  PROGRESS CHARTS
+// ══════════════════════════════════
+function renderProgress(){
+  const all=allDayKeys().reverse();const n=chartR===0?all.length:chartR;const keys=all.slice(-n);
+  const cont=document.getElementById("pcont");cont.innerHTML="";
+  if(keys.length<2){cont.innerHTML=`<div class="nodata"><div style="font-size:24px;margin-bottom:6px">📊</div><div style="font-size:12px;color:var(--dimmer)">Log at least 2 days to see charts.</div></div>`;renderCatAvgs(cont,all);renderStats(cont,all);return}
+  // Checklist %
+  cont.appendChild(mkBar("Daily Checklist %",keys.map(k=>{const p=Math.round(ITEMS.filter(i=>(ld(k).checked||{})[i.id]).length/TOTAL*100);return{l:fmtS(k),v:p,c:pCol(p)}}),"%",100,0));
+  // Total training sessions
+  const trainData=keys.map(k=>({l:fmtS(k),v:totalSessions(ld(k).activities||{}),c:"#f472b6"})).filter(x=>x.v>0);
+  if(trainData.length>=2)cont.appendChild(mkBar("Training Sessions",trainData,"",Math.max(...trainData.map(x=>x.v))+1,0));
+  // Gym sessions
+  const gymData=keys.map(k=>({l:fmtS(k),v:gymSessions(ld(k).activities||{}),c:"#fb923c"})).filter(x=>x.v>0);
+  if(gymData.length>=2)cont.appendChild(mkBar("Gym Sessions",gymData,"",Math.max(...gymData.map(x=>x.v))+1,0));
+  // Calories
+  const cals=keys.map(k=>({l:fmtS(k),v:parseInt(ld(k).calories)||0,c:"#fb923c"})).filter(x=>x.v>0);
+  if(cals.length>=2){const c=mkBar("Calories (kcal)",cals,"",Math.max(CAL_T+300,...cals.map(x=>x.v)),0);const n2=document.createElement("div");n2.style.cssText="font-size:10px;color:var(--dim);margin-top:5px";n2.textContent=`Target: ${CAL_T} kcal`;c.querySelector(".chart-card").appendChild(n2);cont.appendChild(c)}
+  // Protein
+  const pros=keys.map(k=>({l:fmtS(k),v:parseInt(ld(k).protein)||0,c:"#4ade80"})).filter(x=>x.v>0);
+  if(pros.length>=2)cont.appendChild(mkBar("Protein (g)",pros,"g",Math.max(PRO_T+40,...pros.map(x=>x.v)),0));
+  // Push-ups
+  const pus=keys.map(k=>({l:fmtS(k),v:ld(k).pushups||0,c:"#f472b6"})).filter(x=>x.v>0);
+  if(pus.length>=2)cont.appendChild(mkBar("Push-Ups",pus,"",Math.max(...pus.map(x=>x.v))+5,0));
+  // Sit-ups
+  const sus=keys.map(k=>({l:fmtS(k),v:ld(k).situps||0,c:"#a78bfa"})).filter(x=>x.v>0);
+  if(sus.length>=2)cont.appendChild(mkBar("Sit-Ups",sus,"",Math.max(...sus.map(x=>x.v))+5,0));
+  // Steps
+  const stps=keys.map(k=>({l:fmtS(k),v:parseInt(ld(k).steps_count)||0,c:"#fb923c"})).filter(x=>x.v>0);
+  if(stps.length>=2)cont.appendChild(mkBar("Daily Steps",stps,"",Math.max(10000,...stps.map(x=>x.v))+500,0));
+  // Weight
+  const wts=keys.map(k=>({l:fmtS(k),w:parseFloat(ld(k).weight)})).filter(x=>!isNaN(x.w));
+  if(wts.length>=2){
+    const wMin=Math.min(...wts.map(x=>x.w))-.5,wMax=Math.max(...wts.map(x=>x.w))+.5;
+    const wc=mkBar("Weight (kg)",wts.map(x=>({l:x.l,v:x.w,c:"#38bdf8"})),"kg",wMax,wMin);
+    const f=wts[0].w,ll=wts[wts.length-1].w,diff=parseFloat((ll-f).toFixed(1));
+    const delta=document.createElement("div");delta.style.cssText="font-size:11px;color:var(--dimmer);margin-top:6px";
+    delta.innerHTML=`Start: <strong style="color:#fff">${f}kg</strong> → Now: <strong style="color:${diff<0?"var(--green)":"var(--red)"}">${ll}kg</strong> (${diff<0?"":"+"}${diff}kg)`;
+    wc.querySelector(".chart-card").appendChild(delta);cont.appendChild(wc);
+  }
+  // Vaping
+  const vkeys=all.filter(k=>{const d=ld(k);return d.vaped===true||d.vaped===false});
+  if(vkeys.length>=1){
+    const free=vkeys.filter(k=>ld(k).vaped===false).length,used=vkeys.length-free;
+    const vc=document.createElement("div");vc.innerHTML=`<div class="chart-card"><div class="chart-title">Vaping Log</div></div>`;const inner=vc.querySelector(".chart-card");
+    inner.innerHTML+=`<div style="display:flex;gap:7px;margin-bottom:10px"><div style="flex:1;background:var(--bg4);border-radius:9px;padding:9px;text-align:center"><div style="font-family:var(--display);font-size:24px;color:var(--green)">${free}</div><div style="font-size:9px;color:var(--dim)">Free</div></div><div style="flex:1;background:var(--bg4);border-radius:9px;padding:9px;text-align:center"><div style="font-family:var(--display);font-size:24px;color:var(--red)">${used}</div><div style="font-size:9px;color:var(--dim)">Vaped</div></div><div style="flex:1;background:var(--bg4);border-radius:9px;padding:9px;text-align:center"><div style="font-family:var(--display);font-size:24px;color:var(--orange)">${Math.round(free/vkeys.length*100)}%</div><div style="font-size:9px;color:var(--dim)">Clean</div></div></div>`;
+    const bw=document.createElement("div");bw.style.cssText="display:flex;gap:2px;flex-wrap:wrap";
+    vkeys.slice(-60).forEach(k=>{const d2=ld(k);const b=document.createElement("div");b.title=fmtS(k);b.style.cssText=`width:17px;height:17px;border-radius:3px;background:${d2.vaped===false?"rgba(74,222,128,.3)":"rgba(248,113,113,.3)"};border:1px solid ${d2.vaped===false?"rgba(74,222,128,.5)":"rgba(248,113,113,.5)"}`;bw.appendChild(b)});inner.appendChild(bw);cont.appendChild(vc);
+  }
+  renderCatAvgs(cont,all);renderStats(cont,all);
+}
+
+function renderCatAvgs(cont,keys){
+  if(!keys.length)return;const card=document.createElement("div");card.className="chart-card";card.innerHTML=`<div class="chart-title">Checklist Category Averages — All Time</div>`;
+  Object.entries(CATS).forEach(([cat,meta])=>{const its=ITEMS.filter(i=>i.cat===cat);const avg=Math.round(keys.reduce((s,k)=>s+its.filter(i=>(ld(k).checked||{})[i.id]).length/its.length*100,0)/keys.length);const r=document.createElement("div");r.className="cavg-row";r.innerHTML=`<div class="cavg-hdr"><span class="cavg-lbl">${meta.emoji} ${meta.label}</span><span class="cavg-pct" style="color:${meta.color}">${avg}%</span></div><div class="cavg-bg"><div class="cavg-fill" style="width:${avg}%;background:${meta.color}"></div></div>`;card.appendChild(r)});
+  cont.appendChild(card);
+}
+function renderStats(cont,keys){
+  if(!keys.length)return;
+  let bestN=0,bestK="";keys.forEach(k=>{const n=ITEMS.filter(i=>(ld(k).checked||{})[i.id]).length;if(n>bestN){bestN=n;bestK=k}});
+  const avg=Math.round(keys.reduce((s,k)=>s+ITEMS.filter(i=>(ld(k).checked||{})[i.id]).length,0)/keys.length/TOTAL*100);
+  const great=keys.filter(k=>Math.round(ITEMS.filter(i=>(ld(k).checked||{})[i.id]).length/TOTAL*100)>=85).length;
+  let str=0;for(const k of [...keys].reverse()){if(Math.round(ITEMS.filter(i=>(ld(k).checked||{})[i.id]).length/TOTAL*100)>=60)str++;else break}
+  const card=document.createElement("div");card.className="chart-card";card.innerHTML=`<div class="chart-title">All Time Stats</div>`;
+  const totalPu=keys.reduce((s,k)=>s+(ld(k).pushups||0),0),totalSu=keys.reduce((s,k)=>s+(ld(k).situps||0),0);
+  const totalTrain=keys.reduce((s,k)=>s+totalSessions(ld(k).activities||{}),0);
+  [{l:"Best day",v:bestK?`${Math.round(bestN/TOTAL*100)}% — ${fmtS(bestK)}`:"—",c:"#4ade80"},
+   {l:"Average daily score",v:avg+"%",c:"#fb923c"},
+   {l:"Days ≥ 85%",v:great,c:"#f472b6"},
+   {l:"Current streak (≥60%)",v:str+" day"+(str!==1?"s":""),c:"#a78bfa"},
+   {l:"Total days logged",v:keys.length,c:"#38bdf8"},
+   {l:"Total training sessions",v:totalTrain,c:"#f472b6"},
+   {l:"Vape-free days",v:keys.filter(k=>ld(k).vaped===false).length,c:"#4ade80"},
+   {l:"Total push-ups",v:totalPu.toLocaleString(),c:"#f472b6"},
+   {l:"Total sit-ups",v:totalSu.toLocaleString(),c:"#a78bfa"},
+   {l:"Avg daily steps",v:(()=>{const sd=keys.map(k=>parseInt(ld(k).steps_count)||0).filter(x=>x>0);return sd.length?Math.round(sd.reduce((a,b)=>a+b,0)/sd.length).toLocaleString():"—"})(),c:"#fb923c"},
+  ].forEach(s=>{const r=document.createElement("div");r.className="stat-row";r.innerHTML=`<span class="stat-lbl">${s.l}</span><span class="stat-val" style="color:${s.c}">${s.v}</span>`;card.appendChild(r)});
+  cont.appendChild(card);
+}
+
+function mkBar(title,data,unit,max,min){
+  const wrap=document.createElement("div");if(!data.length){wrap.innerHTML=`<div class="chart-card"><div class="chart-title">${title}</div><div style="font-size:11px;color:var(--dimmer);text-align:center;padding:6px 0">No data yet</div></div>`;return wrap}
+  const BH=84,range=(max-min)||1,BW=Math.max(19,Math.min(42,Math.floor((Math.min(600,window.innerWidth-56))/data.length)));
+  const W=BW*data.length,H=BH+27;let svg="";
+  data.forEach((d,i)=>{const h=Math.max(2,((d.v-min)/range)*BH);const x=i*BW,y=BH-h,fs=Math.max(6,Math.min(8,BW-2));svg+=`<rect x="${x+1}" y="${y}" width="${BW-2}" height="${h}" rx="2" fill="${d.c}40" stroke="${d.c}80" stroke-width="1"/>`;svg+=`<text x="${x+BW/2}" y="${y-2}" text-anchor="middle" font-size="${fs}" fill="${d.c}" font-family="DM Sans,sans-serif" font-weight="700">${d.v}${unit}</text>`;svg+=`<text x="${x+BW/2}" y="${BH+14}" text-anchor="middle" font-size="6" fill="#555" font-family="DM Sans,sans-serif">${d.l}</text>`});
+  wrap.innerHTML=`<div class="chart-card"><div class="chart-title">${title}</div><div class="chart-scroll"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="overflow:visible"><line x1="0" y1="${BH}" x2="${W}" y2="${BH}" stroke="#1a1a28" stroke-width="1"/>${svg}</svg></div></div>`;
+  return wrap;
+}
+
+// ══════════════════════════════════
+//  TABS
+// ══════════════════════════════════
+const TF={today:renderToday,health:renderHealth,photos:renderPhotos,history:renderHistory,progress:renderProgress};
+document.querySelectorAll(".tab-btn").forEach(b=>{b.addEventListener("click",()=>{const id=b.dataset.tab;document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".tab-panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById("tab-"+id).classList.add("active");TF[id]?.()})});
+document.querySelectorAll(".fbtn").forEach(b=>{b.addEventListener("click",()=>{chartR=parseInt(b.dataset.r);document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderProgress()})});
+
+// ══════════════════════════════════
+//  INSTALL / PWA
+// ══════════════════════════════════
+let dP=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dP=e;document.getElementById("ibtn").classList.add("show")});
+window.addEventListener("appinstalled",()=>{document.getElementById("ibtn").classList.remove("show");dP=null});
+window.showInstall=async()=>{if(dP){dP.prompt();const{outcome}=await dP.userChoice;if(outcome==="accepted")document.getElementById("ibtn").classList.remove("show");dP=null}else document.getElementById("imodal").classList.add("open")};
+window.closeInstall=()=>document.getElementById("imodal").classList.remove("open");
+
+try{const m={name:"Physique Tracker",short_name:"PhysiqueTracker",start_url:location.href,display:"standalone",background_color:"#0a0a0f",theme_color:"#0a0a0f",orientation:"portrait",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a0a0f'/%3E%3Ctext y='.9em' font-size='80'%3E💪%3C/text%3E%3C/svg%3E",sizes:"any",type:"image/svg+xml"}]};const bl=new Blob([JSON.stringify(m)],{type:"application/manifest+json"});const lk=document.createElement("link");lk.rel="manifest";lk.href=URL.createObjectURL(bl);document.head.appendChild(lk)}catch{}
+
+if("serviceWorker"in navigator){try{const sw=`const C="ptv1";self.addEventListener("install",e=>self.skipWaiting());self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))))});self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res&&res.ok){const cl=res.clone();caches.open(C).then(c=>c.put(e.request,cl))}return res})))})`;navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:"application/javascript"}))).catch(()=>{})}catch{}}
+
+// ══════════════════════════════════
+//  BOOT
+// ══════════════════════════════════
+renderToday();
+</script>
+</body>
+</html>
